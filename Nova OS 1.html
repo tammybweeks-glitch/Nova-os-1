@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova OS 1</title>
+  <style>
+    :root {
+      --bg-grad-1: #0b1938;
+      --bg-grad-2: #006d77;
+      --bg-grad-3: #8338ec;
+      --bg-grad-4: #ff006e;
+      --accent: #00d2ff;
+      --accent-2: #9d4edd;
+      --glass-bg: rgba(16, 28, 56, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.28);
+      --titlebar-bg: linear-gradient(135deg, rgba(0, 210, 255, 0.45), rgba(157, 78, 221, 0.45));
+      --text-light: #f8fafc;
+      --taskbar-h: 48px;
+    }
+
+    /* Themes */
+    body.theme-aurora {
+      --bg-grad-1: #0b1938;
+      --bg-grad-2: #006d77;
+      --bg-grad-3: #8338ec;
+      --bg-grad-4: #ff006e;
+      --accent: #00d2ff;
+      --accent-2: #9d4edd;
+      --titlebar-bg: linear-gradient(135deg, rgba(0, 210, 255, 0.48), rgba(131, 56, 236, 0.52));
+    }
+    body.theme-solar {
+      --bg-grad-1: #2b1055;
+      --bg-grad-2: #d62828;
+      --bg-grad-3: #f77f00;
+      --bg-grad-4: #fcbf49;
+      --accent: #ff9f1c;
+      --accent-2: #e63946;
+      --titlebar-bg: linear-gradient(135deg, rgba(247, 127, 0, 0.55), rgba(214, 40, 40, 0.55));
+    }
+    body.theme-cyber {
+      --bg-grad-1: #090a1a;
+      --bg-grad-2: #004e64;
+      --bg-grad-3: #00a5cf;
+      --bg-grad-4: #25a18e;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --titlebar-bg: linear-gradient(135deg, rgba(0, 165, 207, 0.55), rgba(16, 185, 129, 0.5));
+    }
+    body.theme-velvet {
+      --bg-grad-1: #1f0036;
+      --bg-grad-2: #5a189a;
+      --bg-grad-3: #c77dff;
+      --bg-grad-4: #ff4d8d;
+      --accent: #ff4d8d;
+      --accent-2: #c77dff;
+      --titlebar-bg: linear-gradient(135deg, rgba(255, 77, 141, 0.55), rgba(90, 24, 154, 0.6));
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text-light);
+      background: #090d1a;
+    }
+
+    /* Animated Wallpaper */
+    #desktop {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(-45deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3), var(--bg-grad-4));
+      background-size: 400% 400%;
+      animation: gradientShift 18s ease infinite;
+      transition: background 0.6s ease;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.38;
+      pointer-events: none;
+      animation: floatOrb 22s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 42vw;
+      height: 42vw;
+      background: var(--accent);
+      top: -12vw;
+      left: -8vw;
+    }
+    .orb-2 {
+      width: 38vw;
+      height: 38vw;
+      background: var(--accent-2);
+      bottom: 5vh;
+      right: -10vw;
+      animation-duration: 26s;
+    }
+    .orb-3 {
+      width: 28vw;
+      height: 28vw;
+      background: #ffffff;
+      top: 35vh;
+      left: 35vw;
+      opacity: 0.14;
+      animation-duration: 30s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(6vw, 4vh) scale(1.12); }
+    }
+
+    /* Boot Screen */
+    #boot-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #132952 0%, #050a17 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #boot-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .boot-logo {
+      width: 96px;
+      height: 96px;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 0 28px rgba(0, 210, 255, 0.75));
+      animation: pulseLogo 2s ease-in-out infinite;
+    }
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .boot-title {
+      font-size: 2rem;
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin: 0 0 28px 0;
+      background: linear-gradient(90deg, #fff, #00d2ff, #c77dff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .boot-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #00d2ff;
+      border-right-color: #c77dff;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    .boot-sub {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.65);
+      letter-spacing: 0.08em;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Desktop Icons Grid */
+    #desktop-icons {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      bottom: calc(var(--taskbar-h) + 14px);
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 10px;
+      z-index: 2;
+    }
+    .desktop-icon {
+      width: 84px;
+      padding: 10px 6px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .desktop-icon:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(6px);
+    }
+    .desktop-icon:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.26);
+    }
+    .desktop-icon svg {
+      width: 42px;
+      height: 42px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+      margin-bottom: 6px;
+    }
+    .desktop-icon span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      line-height: 1.2;
+    }
+
+    /* Windows */
+    .window {
+      position: absolute;
+      min-width: 280px;
+      min-height: 200px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .window.minimized {
+      opacity: 0;
+      transform: scale(0.9) translateY(30px);
+      pointer-events: none;
+    }
+    .window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: calc(100% - var(--taskbar-h)) !important;
+      border-radius: 0;
+    }
+
+    .titlebar {
+      height: 36px;
+      background: var(--titlebar-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 12px;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+    .titlebar:active {
+      cursor: grabbing;
+    }
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+    .titlebar-left svg {
+      width: 18px;
+      height: 18px;
+    }
+    .window-controls {
+      display: flex;
+      gap: 5px;
+    }
+    .win-btn {
+      width: 28px;
+      height: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .win-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .win-btn.close:hover {
+      background: #e11d48;
+      border-color: #fb7185;
+    }
+
+    .window-content {
+      flex: 1;
+      overflow: auto;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      user-select: text;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* App: Notepad */
+    .notepad-toolbar {
+      display: flex;
+      gap: 12px;
+      padding: 6px 12px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 0.78rem;
+      color: #334155;
+    }
+    .notepad-area {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 12px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #0f172a;
+      background: #fff;
+      user-select: text;
+    }
+
+    /* App: Calculator */
+    .calc-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: linear-gradient(160deg, #0f172a, #1e293b);
+      padding: 12px;
+      color: #fff;
+    }
+    .calc-display {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: right;
+      font-size: 1.8rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-height: 58px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+    .calc-btn {
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+    }
+    .calc-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .calc-btn:active { transform: scale(0.95); }
+    .calc-btn.op { background: rgba(0, 210, 255, 0.35); }
+    .calc-btn.op:hover { background: rgba(0, 210, 255, 0.52); }
+    .calc-btn.eq {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      grid-column: span 2;
+    }
+
+    /* App: Settings */
+    .settings-wrap {
+      padding: 18px;
+      background: #f8fafc;
+      min-height: 100%;
+    }
+    .settings-wrap h3 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .theme-card {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      background: #fff;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .theme-card:hover { transform: translateY(-2px); }
+    .theme-card.active { border-color: #2563eb; }
+    .theme-swatch { height: 54px; }
+    .theme-label {
+      padding: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      color: #1e293b;
+    }
+    .sys-info-box {
+      background: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    /* App: Explorer */
+    .explorer-wrap {
+      display: flex;
+      height: 100%;
+      background: #f8fafc;
+    }
+    .explorer-sidebar {
+      width: 150px;
+      background: #e2e8f0;
+      border-right: 1px solid #cbd5e1;
+      padding: 10px;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .explorer-side-item {
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #1e293b;
+      font-weight: 500;
+    }
+    .explorer-side-item:hover { background: #cbd5e1; }
+    .explorer-main {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .drive-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .drive-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .drive-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    /* App: Browser */
+    .browser-bar {
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .browser-url {
+      flex: 1;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid #94a3b8;
+      background: #fff;
+      font-size: 0.82rem;
+      color: #0f172a;
+      outline: none;
+      user-select: text;
+    }
+    .browser-hero {
+      flex: 1;
+      padding: 28px 20px;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #0c4a6e);
+      color: #fff;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .browser-hero h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .browser-hero p {
+      max-width: 400px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .browser-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .browser-pill {
+      padding: 7px 14px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Taskbar */
+    #taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--taskbar-h);
+      background: rgba(10, 18, 38, 0.72);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px 0 6px;
+      z-index: 5000;
+    }
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+    }
+    #start-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: radial-gradient(circle at 30% 30%, #fff, var(--accent) 45%, var(--accent-2));
+      box-shadow: 0 0 16px rgba(0, 210, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    #start-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 0 22px rgba(0, 210, 255, 0.85);
+    }
+    #taskbar-apps {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+    }
+    .task-item {
+      height: 36px;
+      min-width: 40px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .task-item:hover { background: rgba(255, 255, 255, 0.22); }
+    .task-item.active {
+      background: rgba(255, 255, 255, 0.28);
+      border-bottom: 2px solid var(--accent);
+    }
+    .task-item svg { width: 18px; height: 18px; }
+
+    #system-tray {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px;
+      font-size: 0.78rem;
+      text-align: right;
+    }
+    #clock {
+      line-height: 1.2;
+      font-weight: 500;
+    }
+
+    /* Start Menu */
+    #start-menu {
+      position: fixed;
+      left: 8px;
+      bottom: calc(var(--taskbar-h) + 8px);
+      width: 380px;
+      max-width: calc(100vw - 16px);
+      background: rgba(15, 23, 46, 0.82);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
+      z-index: 6000;
+      display: none;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    #start-menu.open { display: flex; }
+    .start-body {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      min-height: 290px;
+    }
+    .start-left {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .start-app {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .start-app:hover { background: #e0f2fe; }
+    .start-app svg { width: 22px; height: 22px; }
+    .start-right {
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+    .start-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .start-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      border: 2px solid #fff;
+    }
+    .start-link {
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .start-link:hover { background: rgba(255, 255, 255, 0.15); }
+    .start-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .start-search {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 0.8rem;
+      outline: none;
+      user-select: text;
+    }
+    .power-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .power-btn:hover { filter: brightness(1.12); }
+
+    @media (max-width: 600px) {
+      .task-item span { display: none; }
+      .explorer-sidebar { display: none; }
+    }
+  </style>
+</head>
+<body class="theme-aurora">
+  <!-- Boot Screen -->
+  <div id="boot-screen">
+    <svg class="boot-logo" viewBox="0 0 100 100" fill="none">
+      <defs>
+        <linearGradient id="n1" x1="0" y1="0" x2="100" y2="100">
+          <stop offset="0%" stop-color="#00d2ff" />
+          <stop offset="50%" stop-color="#8338ec" />
+          <stop offset="100%" stop-color="#ff006e" />
+        </linearGradient>
+      </defs>
+      <rect x="8" y="8" width="38" height="38" rx="9" fill="url(#n1)" />
+      <rect x="54" y="8" width="38" height="38" rx="9" fill="#00d2ff" opacity="0.9" />
+      <rect x="8" y="54" width="38" height="38" rx="9" fill="#8338ec" opacity="0.9" />
+      <rect x="54" y="54" width="38" height="38" rx="9" fill="#ff006e" opacity="0.9" />
+    </svg>
+    <h1 class="boot-title">Nova OS 1</h1>
+    <div class="boot-spinner"></div>
+    <div class="boot-sub">Starting Aero Color Engine...</div>
+  </div>
+
+  <!-- Desktop -->
+  <div id="desktop">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div id="desktop-icons"></div>
+    <div id="windows-layer"></div>
+  </div>
+
+  <!-- Start Menu -->
+  <div id="start-menu">
+    <div class="start-body">
+      <div class="start-left" id="start-apps"></div>
+      <div class="start-right">
+        <div class="start-user">
+          <div class="start-avatar">N</div>
+          <div>
+            <div>Nova User</div>
+            <div style="font-size:0.72rem;font-weight:400;opacity:0.75;">Administrator</div>
+          </div>
+        </div>
+        <div class="start-link" onclick="openApp('explorer'); toggleStart(false);">My Computer</div>
+        <div class="start-link" onclick="openApp('settings'); toggleStart(false);">Personalize Themes</div>
+        <div class="start-link" onclick="openApp('browser'); toggleStart(false);">Nova Web</div>
+        <div class="start-link" onclick="openApp('notepad'); toggleStart(false);">Quick Notes</div>
+      </div>
+    </div>
+    <div class="start-footer">
+      <input class="start-search" type="text" placeholder="Search programs..." oninput="filterStartApps(this.value)" />
+      <button class="power-btn" onclick="restartOS()">Restart</button>
+    </div>
+  </div>
+
+  <!-- Taskbar -->
+  <div id="taskbar">
+    <div class="taskbar-left">
+      <button id="start-btn" title="Start" onclick="toggleStart()">
+        <svg width="20" height="20" viewBox="0 0 100 100" fill="#fff">
+          <rect x="8" y="8" width="38" height="38" rx="8" />
+          <rect x="54" y="8" width="38" height="38" rx="8" />
+          <rect x="8" y="54" width="38" height="38" rx="8" />
+          <rect x="54" y="54" width="38" height="38" rx="8" />
+        </svg>
+      </button>
+      <div id="taskbar-apps"></div>
+    </div>
+    <div id="system-tray">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+        <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+        <circle cx="12" cy="20" r="1" fill="currentColor" />
+      </svg>
+      <div id="clock"></div>
+    </div>
+  </div>
+
+  <script>
+    const ICONS = {
+      explorer: `<svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="28" rx="4" fill="#38bdf8" stroke="#fff" stroke-width="2"/><rect x="8" y="12" width="32" height="20" rx="2" fill="#0c4a6e"/><rect x="18" y="36" width="12" height="4" fill="#cbd5e1"/><rect x="13" y="40" width="22" height="3" rx="1.5" fill="#94a3b8"/></svg>`,
+      browser: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#8338ec" stroke="#fff" stroke-width="2"/><path d="M4 24h40M24 4a30 30 0 0 1 0 40M24 4a30 30 0 0 0 0 40" stroke="#00d2ff" stroke-width="2.5" fill="none"/></svg>`,
+      notepad: `<svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="4" fill="#fef08a" stroke="#eab308" stroke-width="2"/><path d="M14 16h20M14 23h20M14 30h14" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      calc: `<svg viewBox="0 0 48 48"><rect x="9" y="5" width="30" height="38" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><rect x="14" y="10" width="20" height="9" rx="2" fill="#00d2ff"/><circle cx="16" cy="26" r="2.5" fill="#fff"/><circle cx="24" cy="26" r="2.5" fill="#fff"/><circle cx="32" cy="26" r="2.5" fill="#f472b6"/><circle cx="16" cy="34" r="2.5" fill="#fff"/><circle cx="24" cy="34" r="2.5" fill="#fff"/><circle cx="32" cy="34" r="2.5" fill="#f472b6"/></svg>`,
+      settings: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#0ea5e9" stroke="#fff" stroke-width="2"/><circle cx="24" cy="24" r="7" fill="#fff"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+      trash: `<svg viewBox="0 0 48 48"><path d="M12 14h24l-2 28H14l-2-28z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><rect x="9" y="9" width="30" height="5" rx="2" fill="#94a3b8"/><path d="M19 20v16M24 20v16M29 20v16" stroke="#475569" stroke-width="2" stroke-linecap="round"/></svg>`
+    };
+
+    const APPS = [
+      { id: "explorer", name: "My Computer", w: 540, h: 360 },
+      { id: "browser", name: "Nova Browser", w: 600, h: 400 },
+      { id: "notepad", name: "Notepad", w: 460, h: 320 },
+      { id: "calc", name: "Calculator", w: 280, h: 380 },
+      { id: "settings", name: "Settings", w: 480, h: 360 },
+      { id: "trash", name: "Recycle Bin", w: 400, h: 260 }
+    ];
+
+    let zCounter = 100;
+    let activeWinId = null;
+    const openWindows = {};
+    let calcExpr = "";
+
+    function init() {
+      // Desktop Icons
+      const desk = document.getElementById("desktop-icons");
+      APPS.forEach(app => {
+        const el = document.createElement("div");
+        el.className = "desktop-icon";
+        el.innerHTML = `${ICONS[app.id]}<span>${app.name}</span>`;
+        el.addEventListener("dblclick", () => openApp(app.id));
+        el.addEventListener("click", () => {
+          if (window.innerWidth <= 768) openApp(app.id);
+        });
+        desk.appendChild(el);
+      });
+
+      // Start Menu Apps
+      renderStartApps(APPS);
+
+      // Clock
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Boot Screen fade
+      setTimeout(() => {
+        document.getElementById("boot-screen").classList.add("hidden");
+      }, 2100);
+
+      // Close start menu on desktop click
+      document.getElementById("desktop").addEventListener("mousedown", () => toggleStart(false));
+    }
+
+    function renderStartApps(list) {
+      const container = document.getElementById("start-apps");
+      container.innerHTML = "";
+      list.forEach(app => {
+        const item = document.createElement("div");
+        item.className = "start-app";
+        item.innerHTML = `${ICONS[app.id]}<span>${app.name}</span>`;
+        item.onclick = () => {
+          openApp(app.id);
+          toggleStart(false);
+        };
+        container.appendChild(item);
+      });
+    }
+
+    function filterStartApps(q) {
+      const filtered = APPS.filter(a => a.name.toLowerCase().includes(q.toLowerCase()));
+      renderStartApps(filtered);
+    }
+
+    function toggleStart(force) {
+      const menu = document.getElementById("start-menu");
+      if (typeof force === "boolean") {
+        menu.classList.toggle("open", force);
+      } else {
+        menu.classList.toggle("open");
+      }
+    }
+
+    function restartOS() {
+      toggleStart(false);
+      Object.keys(openWindows).forEach(id => closeWindow(id));
+      const boot = document.getElementById("boot-screen");
+      boot.classList.remove("hidden");
+      setTimeout(() => boot.classList.add("hidden"), 2100);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const date = now.toLocaleDateString([], { month: "numeric", day: "numeric", year: "numeric" });
+      document.getElementById("clock").innerHTML = `${time}<br><span style="opacity:0.75;font-size:0.7rem;">${date}</span>`;
+    }
+
+    function getAppContent(id) {
+      if (id === "notepad") {
+        return `
+          <div class="notepad-toolbar"><span>File</span><span>Edit</span><span>Format</span><span>View</span></div>
+          <textarea class="notepad-area" placeholder="Welcome to Nova OS 1 Notepad! Type your notes here..."></textarea>
+        `;
+      }
+      if (id === "calc") {
+        return `
+          <div class="calc-wrap">
+            <div class="calc-display" id="calc-disp">0</div>
+            <div class="calc-grid">
+              <button class="calc-btn op" onclick="calcPress('C')">C</button>
+              <button class="calc-btn op" onclick="calcPress('(')">(</button>
+              <button class="calc-btn op" onclick="calcPress(')')">)</button>
+              <button class="calc-btn op" onclick="calcPress('/')">÷</button>
+              <button class="calc-btn" onclick="calcPress('7')">7</button>
+              <button class="calc-btn" onclick="calcPress('8')">8</button>
+              <button class="calc-btn" onclick="calcPress('9')">9</button>
+              <button class="calc-btn op" onclick="calcPress('*')">×</button>
+              <button class="calc-btn" onclick="calcPress('4')">4</button>
+              <button class="calc-btn" onclick="calcPress('5')">5</button>
+              <button class="calc-btn" onclick="calcPress('6')">6</button>
+              <button class="calc-btn op" onclick="calcPress('-')">−</button>
+              <button class="calc-btn" onclick="calcPress('1')">1</button>
+              <button class="calc-btn" onclick="calcPress('2')">2</button>
+              <button class="calc-btn" onclick="calcPress('3')">3</button>
+              <button class="calc-btn op" onclick="calcPress('+')">+</button>
+              <button class="calc-btn" onclick="calcPress('0')">0</button>
+              <button class="calc-btn" onclick="calcPress('.')">.</button>
+              <button class="calc-btn eq" onclick="calcPress('=')">=</button>
+            </div>
+          </div>
+        `;
+      }
+      if (id === "settings") {
+        return `
+          <div class="settings-wrap">
+            <h3>Color Theme & Wallpaper</h3>
+            <div class="theme-grid">
+              <div class="theme-card active" onclick="setTheme('theme-aurora', this)">
+                <div class="theme-swatch" style="background:linear-gradient(135deg,#0b1938,#006d77,#8338ec,#ff006e)"></div>
+                <div class="theme-label">Nova Aurora</div>
+              </div>
+              <div class="theme-card" onclick="setTheme('theme-solar', this)">
+                <div class="theme-swatch" style="background:linear-gradient(135deg,#2b1055,#d62828,#f77f00,#fcbf49)"></div>
+                <div class="theme-label">Solar Flare</div>
+              </div>
+              <div class="theme-card" onclick="setTheme('theme-cyber', this)">
+                <div class="theme-swatch" style="background:linear-gradient(135deg,#090a1a,#004e64,#00a5cf,#25a18e)"></div>
+                <div class="theme-label">Cyber Teal</div>
+              </div>
+              <div class="theme-card" onclick="setTheme('theme-velvet', this)">
+                <div class="theme-swatch" style="background:linear-gradient(135deg,#1f0036,#5a189a,#c77dff,#ff4d8d)"></div>
+                <div class="theme-label">Velvet Neon</div>
+              </div>
+            </div>
+            <h3>System Information</h3>
+            <div class="sys-info-box">
+              <strong>Edition:</strong> Nova OS 1 Ultimate (Color Build)<br>
+              <strong>Kernel:</strong> NovaNT 9.0 Hybrid Web Engine<br>
+              <strong>UI Layer:</strong> Aero Glass + Dynamic Gradients
+            </div>
+          </div>
+        `;
+      }
+      if (id === "explorer") {
+        return `
+          <div class="explorer-wrap">
+            <div class="explorer-sidebar">
+              <div class="explorer-side-item">⭐ Quick Access</div>
+              <div class="explorer-side-item">💻 This PC</div>
+              <div class="explorer-side-item">📁 Documents</div>
+              <div class="explorer-side-item">🎵 Music</div>
+              <div class="explorer-side-item">🖼️ Pictures</div>
+            </div>
+            <div class="explorer-main">
+              <h4 style="margin:0 0 10px 0;color:#0f172a;">Devices and Drives</h4>
+              <div class="drive-card">
+                <div style="font-size:1.5rem;">💾</div>
+                <div style="flex:1;">
+                  <div style="font-weight:600;font-size:0.88rem;">Local Disk (C:) - Nova OS 1</div>
+                  <div class="drive-bar"><div class="drive-fill" style="width:42%;"></div></div>
+                  <div style="font-size:0.74rem;color:#64748b;margin-top:3px;">148 GB free of 256 GB</div>
+                </div>
+              </div>
+              <div class="drive-card">
+                <div style="font-size:1.5rem;">☁️</div>
+                <div style="flex:1;">
+                  <div style="font-weight:600;font-size:0.88rem;">Nova Cloud Drive (N:)</div>
+                  <div class="drive-bar"><div class="drive-fill" style="width:24%;"></div></div>
+                  <div style="font-size:0.74rem;color:#64748b;margin-top:3px;">760 GB free of 1 TB</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (id === "browser") {
+        return `
+          <div class="browser-bar">
+            <input class="browser-url" type="text" value="nova://welcome" readonly />
+          </div>
+          <div class="browser-hero">
+            <h2>Welcome to Nova OS 1</h2>
+            <p>A vibrant, colorful reimagining of what Windows 9 could have been—blending classic Aero glass structure with modern color palettes.</p>
+            <div class="browser-pills">
+              <div class="browser-pill" onclick="openApp('settings')">🎨 Switch Theme</div>
+              <div class="browser-pill" onclick="openApp('notepad')">📝 Open Notepad</div>
+              <div class="browser-pill" onclick="openApp('calc')">🧮 Calculator</div>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#64748b;padding:20px;text-align:center;">
+          <div style="font-size:2.4rem;margin-bottom:8px;">🗑️</div>
+          <div style="font-weight:600;color:#334155;">Recycle Bin is empty</div>
+          <div style="font-size:0.8rem;margin-top:4px;">Deleted items will appear here.</div>
+        </div>
+      `;
+    }
+
+    function openApp(id) {
+      if (openWindows[id]) {
+        const win = openWindows[id];
+        win.classList.remove("minimized");
+        focusWindow(id);
+        return;
+      }
+
+      const app = APPS.find(a => a.id === id);
+      if (!app) return;
+
+      const win = document.createElement("div");
+      win.className = "window";
+      win.id = "win-" + id;
+      const offset = Object.keys(openWindows).length * 24;
+      const w = Math.min(app.w, window.innerWidth - 20);
+      const h = Math.min(app.h, window.innerHeight - 90);
+      win.style.width = w + "px";
+      win.style.height = h + "px";
+      win.style.left = Math.max(10, Math.min(80 + offset, window.innerWidth - w - 10)) + "px";
+      win.style.top = Math.max(10, Math.min(40 + offset, window.innerHeight - h - 60)) + "px";
+
+      win.innerHTML = `
+        <div class="titlebar">
+          <div class="titlebar-left">${ICONS[id]}<span>${app.name}</span></div>
+          <div class="window-controls">
+            <button class="win-btn" title="Minimize" onclick="minimizeWindow('${id}')">─</button>
+            <button class="win-btn" title="Maximize" onclick="toggleMaximize('${id}')">□</button>
+            <button class="win-btn close" title="Close" onclick="closeWindow('${id}')">✕</button>
+          </div>
+        </div>
+        <div class="window-content">${getAppContent(id)}</div>
+      `;
+
+      win.addEventListener("mousedown", () => focusWindow(id));
+      document.getElementById("windows-layer").appendChild(win);
+      openWindows[id] = win;
+
+      makeDraggable(win, win.querySelector(".titlebar"));
+      addTaskbarItem(app);
+      focusWindow(id);
+    }
+
+    function focusWindow(id) {
+      zCounter++;
+      Object.entries(openWindows).forEach(([k, el]) => {
+        if (k === id) el.style.zIndex = zCounter;
+      });
+      activeWinId = id;
+      document.querySelectorAll(".task-item").forEach(el => {
+        el.classList.toggle("active", el.dataset.id === id);
+      });
+    }
+
+    function minimizeWindow(id) {
+      if (openWindows[id]) openWindows[id].classList.add("minimized");
+    }
+
+    function toggleMaximize(id) {
+      if (openWindows[id]) openWindows[id].classList.toggle("maximized");
+    }
+
+    function closeWindow(id) {
+      if (openWindows[id]) {
+        openWindows[id].remove();
+        delete openWindows[id];
+      }
+      const taskItem = document.querySelector(`.task-item[data-id="${id}"]`);
+      if (taskItem) taskItem.remove();
+    }
+
+    function addTaskbarItem(app) {
+      const item = document.createElement("div");
+      item.className = "task-item";
+      item.dataset.id = app.id;
+      item.innerHTML = `${ICONS[app.id]}<span>${app.name}</span>`;
+      item.onclick = () => {
+        const win = openWindows[app.id];
+        if (!win) return;
+        if (win.classList.contains("minimized") || activeWinId !== app.id) {
+          win.classList.remove("minimized");
+          focusWindow(app.id);
+        } else {
+          win.classList.add("minimized");
+        }
+      };
+      document.getElementById("taskbar-apps").appendChild(item);
+    }
+
+    function makeDraggable(win, handle) {
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+      const onDown = (e) => {
+        if (e.target.closest(".win-btn") || win.classList.contains("maximized")) return;
+        dragging = true;
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        origX = win.offsetLeft;
+        origY = win.offsetTop;
+        focusWindow(win.id.replace("win-", ""));
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        win.style.left = Math.max(0, origX + pt.clientX - startX) + "px";
+        win.style.top = Math.max(0, origY + pt.clientY - startY) + "px";
+      };
+      const onUp = () => { dragging = false; };
+
+      handle.addEventListener("mousedown", onDown);
+      handle.addEventListener("touchstart", onDown, { passive: true });
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("touchmove", onMove, { passive: true });
+      window.addEventListener("mouseup", onUp);
+      window.addEventListener("touchend", onUp);
+    }
+
+    function setTheme(themeClass, cardEl) {
+      document.body.className = themeClass;
+      document.querySelectorAll(".theme-card").forEach(c => c.classList.remove("active"));
+      if (cardEl) cardEl.classList.add("active");
+    }
+
+    function calcPress(val) {
+      const disp = document.getElementById("calc-disp");
+      if (!disp) return;
+      if (val === "C") {
+        calcExpr = "";
+        disp.textContent = "0";
+      } else if (val === "=") {
+        try {
+          const safe = calcExpr.replace(/[^0-9+\-*/().]/g, "");
+          const res = Function(`"use strict";return (${safe})`)();
+          calcExpr = String(res);
+          disp.textContent = calcExpr;
+        } catch {
+          calcExpr = "";
+          disp.textContent = "Error";
+        }
+      } else {
+        calcExpr += val;
+        disp.textContent = calcExpr;
+      }
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
